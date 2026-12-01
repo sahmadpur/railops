@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { deleteRow, markMaintenanceReturned, saveMaintenance } from "@/actions/registry";
 import ActionForm from "@/components/ActionForm";
+import DateTimeInput from "@/components/DateTimeInput";
 import DeleteButton from "@/components/DeleteButton";
 import { db } from "@/db";
 import { locomotives, maintenanceRecords } from "@/db/schema";
@@ -92,11 +93,11 @@ export default async function AdminMaintenancePage() {
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-muted">{t("admin.maintenance.sentAt")}</span>
-          <input type="datetime-local" name="sentAt" required className="field w-auto" />
+          <DateTimeInput name="sentAt" required />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-muted">{t("admin.maintenance.returnedAt")}</span>
-          <input type="datetime-local" name="returnedAt" className="field w-auto" />
+          <DateTimeInput name="returnedAt" />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-muted">{t("common.note")}</span>
@@ -158,12 +159,7 @@ export default async function AdminMaintenancePage() {
                       <input type="hidden" name="reasonCode" value={row.reasonCode ?? ""} />
                       <input type="hidden" name="note" value={row.note ?? ""} />
                       <input type="hidden" name="sentAt" value={toLocalInputValue(row.sentAt)} />
-                      <input
-                        type="datetime-local"
-                        name="returnedAt"
-                        defaultValue={toLocalInputValue(row.returnedAt)}
-                        className="field w-auto"
-                      />
+                      <DateTimeInput name="returnedAt" defaultValue={toLocalInputValue(row.returnedAt)} />
                     </ActionForm>
                   ) : (
                     <ActionForm

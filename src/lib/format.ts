@@ -24,7 +24,7 @@ export function toLocalInputValue(date: Date | null | undefined): string {
 
 export function formatDateTime(date: Date | null | undefined, locale: string): string {
   if (!date) return "—";
-  return new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", hourCycle: "h23" }).format(date);
 }
 
 export function formatDate(date: Date | string | null | undefined, locale: string): string {

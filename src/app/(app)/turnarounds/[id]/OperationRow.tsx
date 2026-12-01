@@ -4,8 +4,8 @@ import { useActionState } from "react";
 
 import type { OperationField } from "@/db/schema";
 import { clearOperation, saveOperation, type ActionResult } from "@/actions/turnaround";
+import DateTimeInput from "@/components/DateTimeInput";
 import SearchSelect from "@/components/SearchSelect";
-import { toLocalInputValue } from "@/lib/format";
 
 export type Option = { id: number | string; text: string };
 
@@ -108,10 +108,6 @@ export default function OperationRow({
   // first time it is touched, and `saveOperation` stamps it server-side if the form is
   // submitted while still blank. Filling on focus rather than on mount keeps an unrecorded
   // step visibly empty, so it cannot be mistaken for one that is already saved.
-  const stampNow = (event: React.FocusEvent<HTMLInputElement>) => {
-    if (!event.target.value) event.target.value = toLocalInputValue(new Date());
-  };
-
   const obligationTone =
     row.obligation === "required" ? "text-muted" : row.obligation === "conditional" ? "text-warning" : "text-faint";
 
@@ -173,13 +169,11 @@ export default function OperationRow({
         >
           <input type="hidden" name="turnaroundId" value={row.turnaroundId} />
           <input type="hidden" name="operationTypeId" value={row.operationTypeId} />
-          <input
-            type="datetime-local"
+          <DateTimeInput
             name="occurredAt"
             defaultValue={row.occurredAtValue}
             disabled={!row.editable}
-            onFocus={stampNow}
-            className="field w-[190px]"
+            stampOnFocus
           />
 
           {row.fields.map((field) =>
