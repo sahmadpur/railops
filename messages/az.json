@@ -125,7 +125,8 @@
     "operationsFilled": "{total} əməliyyatdan {filled} qeyd olunub",
     "deleteConfirm": "Bu dövriyyə və ona aid bütün əməliyyatlar silinsin? Geri qaytarmaq mümkün deyil.",
     "showEarlier": "Əvvəlki əməliyyatları göstər ({count})",
-    "hideEarlier": "Əvvəlki əməliyyatları gizlət"
+    "hideEarlier": "Əvvəlki əməliyyatları gizlət",
+    "locomotiveCountry": "Ölkə"
   },
   "errors": {
     "wrong_station": "Yalnız öz stansiyanızın əməliyyatlarını qeyd edə bilərsiniz.",
@@ -142,7 +143,8 @@
     "duplicate": "Bu dəyərlərlə qeyd artıq mövcuddur.",
     "generic": "Dəyişiklik yadda saxlanılmadı.",
     "invalid_wagon_count": "{seq} əməliyyatı üçün ayrılan vaqonların sayını göstərin — tam ədəd; vaqon ayrılmayıbsa, 0.",
-    "past_leg": "Marşrutun bu hissəsi artıq keçilib — redaktə mümkün deyil."
+    "past_leg": "Marşrutun bu hissəsi artıq keçilib — redaktə mümkün deyil.",
+    "invalid_country": "Lokomotivin ölkəsi: AZ və ya GR daxil edin."
   },
   "fields": {
     "train_number": "Qatar nömrəsi",

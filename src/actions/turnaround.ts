@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -148,6 +148,16 @@ export async function saveOperation(_prev: ActionResult | undefined, formData: F
     else input.locomotiveNumber = typedLocomotive;
   }
 
+  // The country box beside the number. Blank leaves a registered locomotive as it is and gives a
+  // new one the recording station's railway; anything other than AZ or GR is refused.
+  const ownerText = operation.fields.includes("locomotive")
+    ? String(formData.get("locomotiveOwner") ?? "").trim().toUpperCase()
+    : "";
+  if (ownerText !== "" && ownerText !== "AZ" && ownerText !== "GR") {
+    return { ok: false, error: "invalid_country", seq: operation.seq, field: "locomotive" };
+  }
+  const locomotiveOwner = ownerText === "" ? null : (ownerText as "AZ" | "GR");
+
   const failure =
     validateEntry(session, operation, input, context.catalogue, context.entries) ??
     checkUnlocked(operation, context.catalogue, context.entries);
@@ -180,7 +190,19 @@ export async function saveOperation(_prev: ActionResult | undefined, formData: F
       await tx.update(locomotives).set({ isActive: true }).where(eq(locomotives.id, existingTyped.id));
     }
     if (input.locomotiveNumber) {
-      input.locomotiveId = await addTypedLocomotive(tx, input.locomotiveNumber, operation.stationId, session.userId);
+      input.locomotiveId = await addTypedLocomotive(
+        tx,
+        input.locomotiveNumber,
+        locomotiveOwner,
+        operation.stationId,
+        session.userId,
+      );
+    } else if (input.locomotiveId && locomotiveOwner) {
+      // The operator states the country of a registered locomotive too; the registry follows it.
+      await tx
+        .update(locomotives)
+        .set({ owner: locomotiveOwner })
+        .where(and(eq(locomotives.id, input.locomotiveId), ne(locomotives.owner, locomotiveOwner)));
     }
     const maintenanceLocomotiveId = input.locomotiveId ?? fallbackLocomotiveId;
 
@@ -257,15 +279,22 @@ function normalizeLocomotiveNumber(value: FormDataEntryValue | null): string | n
 }
 
 /**
- * Registers a locomotive an operator typed in. Its owner follows the railway of the station that
- * recorded it and it is placed there; an admin corrects either at /admin/locomotives. Two
- * stations typing the same new number at once end up on the same row.
+ * Registers a locomotive an operator typed in, with the country typed beside it — or, when that
+ * box is blank, the railway of the station that recorded it. It is placed at that station; an
+ * admin corrects either at /admin/locomotives. Two stations typing the same new number at once
+ * end up on the same row.
  */
-async function addTypedLocomotive(tx: Tx, number: string, stationId: number, actorId: number): Promise<number> {
+async function addTypedLocomotive(
+  tx: Tx,
+  number: string,
+  owner: "AZ" | "GR" | null,
+  stationId: number,
+  actorId: number,
+): Promise<number> {
   const station = (await getAllStations()).find((s) => s.id === stationId);
   const [created] = await tx
     .insert(locomotives)
-    .values({ number, owner: station?.country === "GE" ? "GR" : "AZ", currentStationId: stationId, createdBy: actorId })
+    .values({ number, owner: owner ?? (station?.country === "GE" ? "GR" : "AZ"), currentStationId: stationId, createdBy: actorId })
     .onConflictDoNothing({ target: locomotives.number })
     .returning({ id: locomotives.id });
   if (created) return created.id;

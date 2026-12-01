@@ -49,7 +49,9 @@ export default async function TurnaroundDetailPage({ params }: PageProps<"/turna
 
   const locomotiveOptions: Option[] = options.locomotives.map((l) => ({
     id: l.id,
-    text: `${l.number} · ${l.owner}`,
+    // The country has its own box next to the number.
+    text: l.number,
+    owner: l.owner,
   }));
   const referenceOptions = (rows: { code: string; label: Parameters<typeof label>[0] }[]): Option[] =>
     rows.map((r) => ({ id: r.code, text: label(r.label, locale) }));
@@ -73,6 +75,7 @@ export default async function TurnaroundDetailPage({ params }: PageProps<"/turna
     saved: t("common.saved"),
     readOnly: t("turnarounds.notYourStation"),
     newLocomotive: t("turnarounds.newLocomotive"),
+    locomotiveCountry: t("turnarounds.locomotiveCountry"),
     fieldNames,
     displayNos,
     errors: {
@@ -82,6 +85,7 @@ export default async function TurnaroundDetailPage({ params }: PageProps<"/turna
       missing_field: t("errors.missing_field", { seq: "{seq}", field: "{field}" }),
       invalid_wagon_count: t("errors.invalid_wagon_count", { seq: "{seq}" }),
       invalid_timestamp: t("errors.invalid_timestamp"),
+      invalid_country: t("errors.invalid_country"),
       operation_inactive: t("errors.operation_inactive"),
       locked_operation: t("errors.locked_operation", { seq: "{seq}" }),
       past_leg: t("errors.past_leg"),

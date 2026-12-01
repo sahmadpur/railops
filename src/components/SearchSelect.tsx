@@ -21,6 +21,7 @@ export default function SearchSelect({
   customName,
   customText,
   className = "field w-auto min-w-[130px]",
+  onChange,
 }: {
   name: string;
   options: SearchOption[];
@@ -39,6 +40,8 @@ export default function SearchSelect({
   /** Shown while a custom value is typed, so it is clear it will be added rather than picked. */
   customText?: string;
   className?: string;
+  /** Called with the matched option id ("" while nothing matches) whenever the text changes. */
+  onChange?: (id: string) => void;
 }) {
   const listId = useId();
   const [query, setQuery] = useState(
@@ -59,7 +62,10 @@ export default function SearchSelect({
       <input
         list={listId}
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          onChange?.(String(idByText.get(event.target.value.trim()) ?? ""));
+        }}
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
         autoComplete="off"

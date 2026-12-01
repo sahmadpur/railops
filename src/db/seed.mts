@@ -289,7 +289,7 @@ const OPERATIONS: OpSeed[] = [
     seq: 18,
     code: "detach_attach_wagons_gardabani",
     station: "GRD",
-    obligation: "required",
+    obligation: "optional",
     fields: ["wagon_count", "detach_reason"],
     label: {
       az: "Vaqonların ayrılması/qoşulması",
@@ -316,6 +316,8 @@ const OPERATIONS: OpSeed[] = [
     code: "departure_gardabani_2",
     station: "GRD",
     obligation: "optional",
+    // Recording the departure ends the sequence, like disbanding (17) does.
+    endsRoute: true,
     label: {
       az: "Qatarın Qardabanidən yola düşməsi",
       ru: "Отправление поезда из Гардабани",
@@ -393,7 +395,7 @@ const GRD_ROUTE: OpSeed[] = [
     seq: 5,
     code: "grd_route_detach_wagons_gardabani",
     station: "GRD",
-    obligation: "required",
+    obligation: "optional",
     fields: ["wagon_count", "detach_reason"],
     label: {
       az: "Vaqonların ayrılması/qoşulması",
@@ -406,7 +408,7 @@ const GRD_ROUTE: OpSeed[] = [
     seq: 6,
     code: "grd_route_attach_locomotive_gardabani",
     station: "GRD",
-    obligation: "required",
+    obligation: "optional",
     fields: ["locomotive"],
     label: ATTACH_LOCOMOTIVE,
   },

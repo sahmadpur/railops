@@ -143,7 +143,8 @@ async function main() {
 
       // Which optional and conditional steps this run recorded.
       // Demo trains are never disbanded at Gardabani: that step would end the sequence there.
-      const skipped = new Set(catalogue.filter((o) => o.endsRoute).map((o) => o.seq));
+      // The last step may end the route too, but it ends nothing early, so it is recorded as usual.
+      const skipped = new Set(catalogue.filter((o) => o.endsRoute && o.seq < lastSeq).map((o) => o.seq));
       // The train usually leaves Gardabani behind the locomotive that brought it in.
       if (!chance(0.2)) skipped.add(19);
 

@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import type { OperationField } from "@/db/schema";
 import { clearOperation, saveOperation, type ActionResult } from "@/actions/turnaround";
 import DateTimeInput from "@/components/DateTimeInput";
 import SearchSelect from "@/components/SearchSelect";
 
-export type Option = { id: number | string; text: string };
+/** `owner` is set on locomotive options only — it fills the country box when one is picked. */
+export type Option = { id: number | string; text: string; owner?: string };
 
 export type RowLabels = {
   save: string;
@@ -17,6 +18,8 @@ export type RowLabels = {
   readOnly: string;
   /** Hint under the locomotive box while the typed number is not in the registry. */
   newLocomotive: string;
+  /** Label and placeholder of the locomotive's country box (AZ or GR). */
+  locomotiveCountry: string;
   fieldNames: Record<OperationField, string>;
   /** Ordering key -> the number the sheet prints, for errors that name another operation. */
   displayNos: Record<number, string>;
@@ -222,18 +225,15 @@ export default function OperationRow({
                 />
               </label>
             ) : field === "locomotive" ? (
-              <span key={field} className="flex flex-col">
-                <SearchSelect
-                  name={FIELD_TO_INPUT[field]}
-                  options={row.options[field]}
-                  defaultId={currentValue(row, field)}
-                  placeholder={labels.fieldNames[field]}
-                  disabled={!row.editable}
-                  // Not every locomotive that turns up is in the registry; a typed number is added on save.
-                  customName="locomotiveNumber"
-                  customText={labels.newLocomotive}
-                />
-              </span>
+              <LocomotiveField
+                key={field}
+                options={row.options.locomotive}
+                defaultId={currentValue(row, field)}
+                numberLabel={labels.fieldNames[field]}
+                countryLabel={labels.locomotiveCountry}
+                newLocomotive={labels.newLocomotive}
+                disabled={!row.editable}
+              />
             ) : (
               <select
                 key={field}
@@ -307,5 +307,65 @@ export default function OperationRow({
         )}
       </td>
     </tr>
+  );
+}
+
+/**
+ * Locomotive number and its country (AZ or GR) in two boxes. Picking a registered number fills
+ * the country from the registry; the operator can change it, and the save stores what is picked
+ * there — on a new locomotive and on a registered one alike.
+ */
+function LocomotiveField({
+  options,
+  defaultId,
+  numberLabel,
+  countryLabel,
+  newLocomotive,
+  disabled,
+}: {
+  options: Option[];
+  defaultId: string;
+  numberLabel: string;
+  countryLabel: string;
+  newLocomotive: string;
+  disabled: boolean;
+}) {
+  const ownerOf = (id: string) => options.find((o) => String(o.id) === id)?.owner ?? "";
+  const [country, setCountry] = useState(() => ownerOf(defaultId));
+
+  return (
+    <>
+      <label className="flex flex-col gap-0.5">
+        <span className="text-muted text-[11px]">{numberLabel}</span>
+        <SearchSelect
+          name="locomotiveId"
+          options={options}
+          defaultId={defaultId}
+          placeholder={numberLabel}
+          disabled={disabled}
+          className="field w-[130px]"
+          onChange={(id) => {
+            if (id) setCountry(ownerOf(id));
+          }}
+          // Not every locomotive that turns up is in the registry; a typed number is added on save.
+          customName="locomotiveNumber"
+          customText={newLocomotive}
+        />
+      </label>
+      <label className="flex flex-col gap-0.5">
+        <span className="text-muted text-[11px]">{countryLabel}</span>
+        <select
+          name="locomotiveOwner"
+          value={country}
+          onChange={(event) => setCountry(event.target.value)}
+          disabled={disabled}
+          className="field w-[72px]"
+        >
+          <option value="">—</option>
+          <option value="AZ">AZ</option>
+          <option value="GR">GR</option>
+        </select>
+      </label>
+    </>
   );
 }

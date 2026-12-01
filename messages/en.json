@@ -125,7 +125,8 @@
     "operationsFilled": "{filled} of {total} operations recorded",
     "deleteConfirm": "Delete this turnaround and every operation recorded against it? This cannot be undone.",
     "showEarlier": "Show {count} earlier operations",
-    "hideEarlier": "Hide earlier operations"
+    "hideEarlier": "Hide earlier operations",
+    "locomotiveCountry": "Country"
   },
   "errors": {
     "wrong_station": "You may only record operations for your own station.",
@@ -142,7 +143,8 @@
     "duplicate": "A record with these values already exists.",
     "generic": "The change could not be saved.",
     "invalid_wagon_count": "Operation {seq}: enter the number of detached wagons — a whole number; 0 if none were detached.",
-    "past_leg": "This part of the route is already completed and can no longer be edited."
+    "past_leg": "This part of the route is already completed and can no longer be edited.",
+    "invalid_country": "Locomotive country: enter AZ or GR."
   },
   "fields": {
     "train_number": "Train number",
